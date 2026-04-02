@@ -15,148 +15,23 @@ local UpdateUI = GameRemotes:WaitForChild("UpdateUI")
 
 local UI_Manager = {}
 
-function UI_Manager:_CreateMissingUI()
-	local screenGui = PlayerGui:FindFirstChild("ScreenGui")
-	if not screenGui then
-		screenGui = Instance.new("ScreenGui")
-		screenGui.Name = "ScreenGui"
-		screenGui.ResetOnSpawn = false
-		screenGui.Parent = PlayerGui
-	end
-
-	local uiManagerFolder = screenGui:FindFirstChild("UIManager")
-	if not uiManagerFolder then
-		uiManagerFolder = Instance.new("Folder")
-		uiManagerFolder.Name = "UIManager"
-		uiManagerFolder.Parent = screenGui
-	end
-
-	-- Build PanelA (Penebak)
-	if not uiManagerFolder:FindFirstChild("PanelA") then
-		local panelA = Instance.new("Frame")
-		panelA.Name = "PanelA"
-		panelA.Size = UDim2.new(0, 400, 0, 300)
-		panelA.Position = UDim2.new(0.5, -200, 0.5, -150)
-		panelA.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-		panelA.Visible = false
-		panelA.Parent = uiManagerFolder
-
-		local title = Instance.new("TextLabel")
-		title.Name = "Title"
-		title.Text = "Panel Penebak"
-		title.Size = UDim2.new(1, 0, 0, 40)
-		title.TextScaled = true
-		title.TextColor3 = Color3.fromRGB(255, 255, 255)
-		title.BackgroundTransparency = 1
-		title.Parent = panelA
-
-		local letterCount = Instance.new("TextLabel")
-		letterCount.Name = "LetterCountLabel"
-		letterCount.Text = "Jumlah Huruf: ?"
-		letterCount.Size = UDim2.new(1, 0, 0, 30)
-		letterCount.Position = UDim2.new(0, 0, 0, 50)
-		letterCount.TextColor3 = Color3.fromRGB(200, 200, 200)
-		letterCount.BackgroundTransparency = 1
-		letterCount.Parent = panelA
-
-		local textBox = Instance.new("TextBox")
-		textBox.Name = "TextBox"
-		textBox.Size = UDim2.new(0.8, 0, 0, 50)
-		textBox.Position = UDim2.new(0.1, 0, 0.5, -25)
-		textBox.PlaceholderText = "Ketik pertanyaan atau tebakan..."
-		textBox.Text = ""
-		textBox.TextScaled = true
-		textBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-		textBox.TextColor3 = Color3.fromRGB(0, 0, 0)
-		textBox.Parent = panelA
-
-		local sendBtn = Instance.new("TextButton")
-		sendBtn.Name = "SendButton"
-		sendBtn.Size = UDim2.new(0.4, 0, 0, 40)
-		sendBtn.Position = UDim2.new(0.3, 0, 0.8, 0)
-		sendBtn.Text = "Kirim"
-		sendBtn.TextScaled = true
-		sendBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
-		sendBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		sendBtn.Parent = panelA
-	end
-
-	-- Build PanelB (Instruktur)
-	if not uiManagerFolder:FindFirstChild("PanelB") then
-		local panelB = Instance.new("Frame")
-		panelB.Name = "PanelB"
-		panelB.Size = UDim2.new(0, 400, 0, 300)
-		panelB.Position = UDim2.new(0.5, -200, 0.5, -150)
-		panelB.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-		panelB.Visible = false
-		panelB.Parent = uiManagerFolder
-
-		local targetFrame = Instance.new("Frame")
-		targetFrame.Name = "TargetFrame"
-		targetFrame.Size = UDim2.new(1, 0, 0, 60)
-		targetFrame.BackgroundTransparency = 1
-		targetFrame.Parent = panelB
-
-		local targetLabel = Instance.new("TextLabel")
-		targetLabel.Name = "TargetWordLabel"
-		targetLabel.Text = "TARGET"
-		targetLabel.Size = UDim2.new(1, 0, 1, 0)
-		targetLabel.TextScaled = true
-		targetLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
-		targetLabel.BackgroundTransparency = 1
-		targetLabel.Parent = targetFrame
-
-		local letterCountB = Instance.new("TextLabel")
-		letterCountB.Name = "JumlahHuruf"
-		letterCountB.Text = "Jumlah Huruf: ?"
-		letterCountB.Size = UDim2.new(1, 0, 0, 30)
-		letterCountB.Position = UDim2.new(0, 0, 0, 70)
-		letterCountB.TextColor3 = Color3.fromRGB(200, 200, 200)
-		letterCountB.BackgroundTransparency = 1
-		letterCountB.Parent = panelB
-
-		local btnSize = UDim2.new(0.3, 0, 0, 50)
-		local yPos = UDim2.new(0.6, 0)
-
-		local yesBtn = Instance.new("TextButton")
-		yesBtn.Name = "YesButton"
-		yesBtn.Size = btnSize
-		yesBtn.Position = UDim2.new(0.025, 0, yPos.Y.Scale, 0)
-		yesBtn.Text = "Ya"
-		yesBtn.TextScaled = true
-		yesBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
-		yesBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		yesBtn.Parent = panelB
-
-		local noBtn = Instance.new("TextButton")
-		noBtn.Name = "NoButton"
-		noBtn.Size = btnSize
-		noBtn.Position = UDim2.new(0.35, 0, yPos.Y.Scale, 0)
-		noBtn.Text = "Tidak"
-		noBtn.TextScaled = true
-		noBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
-		noBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		noBtn.Parent = panelB
-
-		local maybeBtn = Instance.new("TextButton")
-		maybeBtn.Name = "MaybeButton"
-		maybeBtn.Size = btnSize
-		maybeBtn.Position = UDim2.new(0.675, 0, yPos.Y.Scale, 0)
-		maybeBtn.Text = "Bisa Jadi"
-		maybeBtn.TextScaled = true
-		maybeBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 0)
-		maybeBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
-		maybeBtn.Parent = panelB
-	end
-
-	return screenGui:FindFirstChild("UIManager")
-end
-
 function UI_Manager:Initialize()
-	local uiManagerFolder = self:_CreateMissingUI()
+	local screenGui = PlayerGui:WaitForChild("ScreenGui", 10)
+	if not screenGui then
+		warn("[Tebak Yuk UI] ScreenGui tidak ditemukan! Pastikan StarterGui disetup sesuai Explorer.md")
+		return
+	end
 
-	self.PanelA = uiManagerFolder:WaitForChild("PanelA")
-	self.PanelB = uiManagerFolder:WaitForChild("PanelB")
+	local uiManagerFolder = screenGui:WaitForChild("UIManager", 10)
+	if not uiManagerFolder then
+		warn("[Tebak Yuk UI] UIManager folder tidak ditemukan di dalam ScreenGui!")
+		return
+	end
+
+	self.PanelA = uiManagerFolder:WaitForChild("PanelA", 5)
+	self.PanelB = uiManagerFolder:WaitForChild("PanelB", 5)
+
+	if not self.PanelA or not self.PanelB then return end
 
 	-- Sembunyikan semua pada awalnya
 	self:_HideAllPanels()

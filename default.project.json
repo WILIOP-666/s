@@ -1,0 +1,39 @@
+{
+  "name": "TebakYukMinigame",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "TebakYukSystem": {
+        "$path": "src/ReplicatedStorage/TebakYukSystem"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "TebakYukServer": {
+        "$path": "src/ServerScriptService/TebakYukServer"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "TebakYukClient": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts"
+        }
+      }
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "UIManager": {
+        "$path": "src/StarterGui/UIManager"
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "AllStations": {
+        "$path": "src/Workspace/AllStations"
+      }
+    }
+  }
+}

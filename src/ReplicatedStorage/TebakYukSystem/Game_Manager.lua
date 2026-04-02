@@ -51,7 +51,7 @@ function Game_Manager:_CreateRemoteEvents()
 		folder.Parent = ReplicatedStorage
 	end
 
-	local events = {"StartRound", "AskQuestion", "SendAnswer", "EndRound", "UpdateUI"}
+	local events = {"StartRound", "AskQuestion", "SendAnswer", "EndRound", "UpdateUI", "UpdateClue"}
 	for _, eventName in ipairs(events) do
 		if not folder:FindFirstChild(eventName) then
 			local remoteEvent = Instance.new("RemoteEvent")

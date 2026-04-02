@@ -12,6 +12,7 @@ local AskQuestion = GameRemotes:WaitForChild("AskQuestion")
 local SendAnswer = GameRemotes:WaitForChild("SendAnswer")
 local EndRound = GameRemotes:WaitForChild("EndRound")
 local UpdateUI = GameRemotes:WaitForChild("UpdateUI")
+local UpdateClue = GameRemotes:WaitForChild("UpdateClue")
 
 local UI_Manager = {}
 
@@ -40,6 +41,7 @@ function UI_Manager:Initialize()
 	self.TextBoxA = self.PanelA:FindFirstChild("TextBox", true)
 	self.SendBtnA = self.PanelA:FindFirstChild("SendButton", true)
 	self.LetterCountLabelA = self.PanelA:FindFirstChild("LetterCountLabel", true)
+	self.ClueLabelA = self.PanelA:FindFirstChild("ClueLabel", true)
 
 	if self.SendBtnA and self.TextBoxA then
 		self.SendBtnA.MouseButton1Click:Connect(function()
@@ -50,6 +52,9 @@ function UI_Manager:Initialize()
 	-- Setup Panel B (Instruktur)
 	self.TargetWordLabelB = self.PanelB:FindFirstChild("TargetWordLabel", true)
 	self.LetterCountLabelB = self.PanelB:FindFirstChild("JumlahHuruf", true)
+	self.ClueButtonTextB = nil
+	local clueBtn = self.PanelB:FindFirstChild("ClueButton", true)
+	if clueBtn then self.ClueButtonTextB = clueBtn:FindFirstChild("Text") end
 
 	self.YesBtn = self.PanelB:FindFirstChild("YesButton", true)
 	self.NoBtn = self.PanelB:FindFirstChild("NoButton", true)
@@ -79,6 +84,10 @@ function UI_Manager:Initialize()
 	UpdateUI.OnClientEvent:Connect(function(data)
 		self:_OnUpdateUI(data.UpdateType, data.Data)
 	end)
+
+	UpdateClue.OnClientEvent:Connect(function(clueText)
+		self:_OnReceiveClue(clueText)
+	end)
 end
 
 function UI_Manager:_HideAllPanels()
@@ -90,6 +99,10 @@ function UI_Manager:_OnStartRound(role, category, letterCount, targetWord)
 	-- Batalkan penutupan UI ronde sebelumnya jika ada delay
 	self.CurrentEndRoundDelayID = (self.CurrentEndRoundDelayID or 0) + 1
 	self:_HideAllPanels()
+
+	-- Reset Clue texts
+	if self.ClueLabelA then self.ClueLabelA.Text = "Petunjuk akan muncul di sini" end
+	if self.ClueButtonTextB then self.ClueButtonTextB.Text = "Menunggu Petunjuk" end
 
 	if role == "Penebak" then
 		self.PanelA.Visible = true
@@ -168,6 +181,15 @@ end
 function UI_Manager:_OnUpdateUI(updateType, data)
 	-- Fungsi ini dapat dikembangkan nanti untuk menambahkan efek partikel klien
 	-- atau logging text history ke layar pemain
+end
+
+function UI_Manager:_OnReceiveClue(clueText)
+	if self.ClueLabelA then
+		self.ClueLabelA.Text = "Petunjuk: " .. clueText
+	end
+	if self.ClueButtonTextB then
+		self.ClueButtonTextB.Text = "Petunjuk terbuka: " .. clueText
+	end
 end
 
 function UI_Manager:_OnEndRound(result, targetWord, reason)

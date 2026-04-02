@@ -181,8 +181,10 @@ function Station_Controller:_StartRound()
 	end
 
 	local randomCategory = categories[math.random(1, #categories)]
-	local words = Config.Word_Database[randomCategory]
-	local randomWord = words[math.random(1, #words)] or Config.DefaultWord
+	local wordObjects = Config.Word_Database[randomCategory]
+	local randomWordObj = wordObjects[math.random(1, #wordObjects)]
+	local randomWord = randomWordObj and randomWordObj.Word or Config.DefaultWord
+	local wordClues = randomWordObj and randomWordObj.Clues or {}
 
 	self.Session_State.IsActive = true
 	self.Session_State.IsCleaningUp = false
@@ -190,6 +192,7 @@ function Station_Controller:_StartRound()
 	self.Session_State.TargetWord = randomWord
 	self.Session_State.LetterCount = #randomWord
 	self.Session_State.RemainingTime = Config.RoundDuration
+	self.Session_State.Clues = wordClues
 
 	-- Update Boards
 	if self.KategoriLabel then self.KategoriLabel.Text = string.format(Config.UIText.Category, randomCategory) end
@@ -225,6 +228,12 @@ function Station_Controller:_StartRound()
 
 			self:_UpdateStatusBoard(string.format(Config.UIText.TimeRemaining, timeStr))
 
+			-- Cek apakah saat ini waktunya untuk menampilkan petunjuk (clue)
+			local currentClue = self.Session_State.Clues[self.Session_State.RemainingTime]
+			if currentClue then
+				self:_BroadcastClue(currentClue)
+			end
+
 			task.wait(1)
 			self.Session_State.RemainingTime -= 1
 		end
@@ -233,6 +242,18 @@ function Station_Controller:_StartRound()
 			self:_OnLoseCondition("Waktu Habis")
 		end
 	end)
+end
+
+function Station_Controller:_BroadcastClue(clueText)
+	local clueEvent = self.GameManager:GetRemoteEvent("UpdateClue")
+	if clueEvent then
+		if self.Session_State.Penebak then
+			clueEvent:FireClient(self.Session_State.Penebak, clueText)
+		end
+		if self.Session_State.Instruktur then
+			clueEvent:FireClient(self.Session_State.Instruktur, clueText)
+		end
+	end
 end
 
 function Station_Controller:_RateLimitCheck(player, action)
